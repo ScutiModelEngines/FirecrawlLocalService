@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firecrawl Local</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f4f4f5; --card: #ffffff; --text: #18181b; --muted: #52525b;
+    --line: #8a8a93; --accent: #b3470f; --on-accent: #ffffff; --bad: #b91c1c; --good: #166534; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #18181b; --card: #242427; --text: #f4f4f5; --muted: #b8b8c0; --line: #77777f;
+      --accent: #f28a4b; --on-accent: #1c1008; --bad: #fca5a5; --good: #86efac; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 0 0 12px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-top: 16px; }
+  label { display: block; margin: 12px 0 4px; font-weight: 600; }
+  input[type=password], input[type=text], select { width: 100%; min-height: 40px; padding: 8px; font: inherit;
+    color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+  .check { display: flex; gap: 8px; align-items: center; margin: 16px 0 4px; }
+  .check label { margin: 0; }
+  .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .hint { color: var(--muted); font-size: .9rem; margin: 4px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  button { min-height: 40px; padding: 8px 16px; font: inherit; font-weight: 600; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
+  button.plain { background: transparent; color: var(--text); border-color: var(--line); }
+  button:disabled { opacity: .6; cursor: progress; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  [role=status] { min-height: 1.5em; margin: 12px 0 0; }
+  .bad { color: var(--bad); }
+  .good { color: var(--good); }
+  code { display: block; overflow-wrap: anywhere; padding: 8px; border: 1px solid var(--line); border-radius: 6px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Firecrawl Local</h1>
+  <p class="hint" id="ready">Checking the scraper…</p>
+
+  <section id="setup" hidden>
+    <h2>First run</h2>
+    <p class="hint">The setup code is in the container log: <b>docker compose logs</b>.</p>
+    <form id="setup-form">
+      <label for="code">Setup code</label>
+      <input id="code" type="text" autocomplete="off" spellcheck="false" required>
+      <label for="new-password">New admin password</label>
+      <input id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="200" required
+             aria-describedby="password-rule">
+      <p class="hint" id="password-rule">At least 12 characters. Letters, digits and symbols.</p>
+      <div class="row"><button>Set password</button></div>
+      <p role="status"></p>
+    </form>
+  </section>
+
+  <section id="signin" hidden>
+    <h2>Sign in</h2>
+    <form id="signin-form">
+      <label for="password">Admin password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <div class="row"><button>Sign in</button></div>
+      <p role="status"></p>
+    </form>
+  </section>
+
+  <div id="admin" hidden>
+    <section>
+      <h2>API token</h2>
+      <p class="hint" id="token-state"></p>
+      <form id="token-form">
+        <div class="row"><button>Make new token</button></div>
+        <div id="token-shown" hidden>
+          <label for="token-value">New token, shown only now</label>
+          <code id="token-value" tabindex="0"></code>
+          <div class="row"><button type="button" class="plain" id="copy">Copy</button></div>
+        </div>
+        <p role="status"></p>
+      </form>
+    </section>
+
+    <section>
+      <h2>Scraper</h2>
+      <form id="settings-form">
+        <label for="cloud">Firecrawl Cloud use</label>
+        <select id="cloud" aria-describedby="cloud-hint">
+          <option value="off">Off: nothing is sent to Firecrawl Cloud</option>
+          <option value="search">Search only: search queries are sent</option>
+          <option value="auto">Auto: searches, and pages that cannot be fetched here</option>
+        </select>
+        <p class="hint" id="cloud-hint">Web search works only when this is not off.</p>
+        <label for="cloud-key">Firecrawl Cloud API key</label>
+        <input id="cloud-key" type="password" autocomplete="off" aria-describedby="cloud-key-state">
+        <p class="hint" id="cloud-key-state"></p>
+        <div class="check" id="remove-key-row">
+          <input id="remove-key" type="checkbox"><label for="remove-key">Remove the saved key</label>
+        </div>
+        <div class="check">
+          <input id="allow-private" type="checkbox" aria-describedby="private-hint">
+          <label for="allow-private">Allow private and LAN addresses</label>
+        </div>
+        <p class="hint" id="private-hint">A web page with hidden instructions can then steer an agent to internal addresses.</p>
+        <p class="hint">Saving restarts the scraper. Running crawl and batch jobs are lost.</p>
+        <div class="row"><button>Save and restart</button></div>
+        <p role="status"></p>
+      </form>
+    </section>
+
+    <section>
+      <h2>Admin password</h2>
+      <form id="password-form">
+        <label for="changed-password">New password</label>
+        <input id="changed-password" type="password" autocomplete="new-password" minlength="12" maxlength="200" required>
+        <div class="row"><button>Change password</button>
+          <button type="button" class="plain" id="signout">Sign out</button></div>
+        <p role="status"></p>
+      </form>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const KEY = "firecrawl-admin";
+const store = {
+  get() { try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; } },
+  set(value) { try { value ? sessionStorage.setItem(KEY, value) : sessionStorage.removeItem(KEY); } catch {} },
+};
+let password = store.get();
+
+// Relative addresses, so the page also works behind ServiceHub.
+async function api(path, method = "GET", body) {
+  const headers = {};
+  if (password) headers["X-Admin-Password"] = password;
+  if (body) headers["Content-Type"] = "application/json";
+  const response = await fetch(path, { method, headers, body: body && JSON.stringify(body) });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw Object.assign(new Error(data.error || `Request failed (${response.status}).`),
+                                        { status: response.status });
+  return data;
+}
+
+function say(form, text, kind = "good") {
+  const line = form.querySelector("[role=status]");
+  line.textContent = text;
+  line.className = kind;
+}
+
+function show(view) {
+  for (const id of ["setup", "signin", "admin"]) $(id).hidden = id !== view;
+}
+
+function fill(settings) {
+  $("cloud").value = settings.cloud;
+  $("allow-private").checked = settings.allow_private;
+  $("cloud-key").value = "";
+  $("remove-key").checked = false;
+  $("remove-key-row").hidden = !settings.cloud_key_set;
+  $("cloud-key-state").textContent = settings.cloud_key_set
+    ? "A key is saved. Leave empty to keep it." : "No key saved.";
+  $("token-state").textContent = settings.token_set
+    ? "A token exists. Making a new one stops the old one." : "No token yet: every API call is refused.";
+}
+
+async function health() {
+  try {
+    const data = await (await fetch("health")).json();
+    $("ready").textContent = data.ready ? "Scraper is running." : "Scraper is not answering yet.";
+  } catch { $("ready").textContent = "The service cannot be reached."; }
+}
+
+function submit(id, work) {
+  const form = $(id);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = form.querySelector("button");
+    button.disabled = true;
+    say(form, "Working…", "");
+    try { say(form, await work()); }
+    catch (error) {
+      if (error.status === 401 && id !== "signin-form" && id !== "setup-form") { signOut(error.message); }
+      else say(form, error.message, "bad");
+    }
+    finally { button.disabled = false; }
+  });
+}
+
+function signOut(message = "") {
+  password = "";
+  store.set("");
+  $("token-shown").hidden = true;
+  $("token-value").textContent = "";
+  show("signin");
+  say($("signin-form"), message, "bad");
+}
+
+async function enter() {
+  fill(await api("admin/api/settings"));
+  show("admin");
+}
+
+submit("setup-form", async () => {
+  const chosen = $("new-password").value;
+  await api("admin/api/setup", "POST", { code: $("code").value, password: chosen });
+  password = chosen;
+  store.set(password);
+  await enter();
+  return "";
+});
+
+submit("signin-form", async () => {
+  password = $("password").value;
+  await enter();
+  store.set(password);
+  $("password").value = "";
+  return "";
+});
+
+submit("token-form", async () => {
+  const data = await api("admin/api/token", "POST");
+  $("token-value").textContent = data.token;
+  $("token-shown").hidden = false;
+  $("token-state").textContent = "A token exists. Making a new one stops the old one.";
+  return "New token made.";
+});
+
+submit("settings-form", async () => {
+  const body = { cloud: $("cloud").value, allow_private: $("allow-private").checked };
+  if ($("remove-key").checked) body.cloud_key = "";
+  else if ($("cloud-key").value) body.cloud_key = $("cloud-key").value;
+  fill(await api("admin/api/settings", "PUT", body));
+  setTimeout(health, 2000);
+  return "Saved. The scraper is restarting.";
+});
+
+submit("password-form", async () => {
+  const chosen = $("changed-password").value;
+  await api("admin/api/password", "POST", { password: chosen });
+  password = chosen;
+  store.set(password);
+  $("changed-password").value = "";
+  return "Password changed.";
+});
+
+$("signout").addEventListener("click", () => signOut());
+$("copy").addEventListener("click", async () => {
+  // The clipboard API needs HTTPS or localhost; on a plain LAN address, select the text instead.
+  try { await navigator.clipboard.writeText($("token-value").textContent); say($("token-form"), "Copied."); }
+  catch { getSelection().selectAllChildren($("token-value")); say($("token-form"), "Selected. Press Ctrl+C.", ""); }
+});
+
+(async () => {
+  health();
+  try {
+    if ((await api("admin/api/state")).needs_setup) { password = ""; store.set(""); return show("setup"); }
+    if (password) return await enter();
+  } catch (error) { if (error.status !== 401) $("ready").textContent = error.message; }
+  signOut();
+})();
+</script>
+</body>
+</html>

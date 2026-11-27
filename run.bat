@@ -19,7 +19,7 @@ if errorlevel 2 exit /b 0
 cd /d "%~dp0.."
 echo Copying FirecrawlLocalService to %HOST%:%DEST% ...
 ssh %HOST% "mkdir -p %DEST%" || goto fail
-scp -r FirecrawlLocalService %HOST%:%DEST%/ || goto fail
+tar -cf - --exclude=.git --exclude=.venv --exclude=__pycache__ --exclude=.pytest_cache FirecrawlLocalService | ssh %HOST% "tar -xf - -C %DEST%" || goto fail
 
 echo Done.
 pause

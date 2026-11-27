@@ -1,3 +1,5 @@
+# Firecrawl Local with an admin page. Start: docker compose up -d --build
+# Settings are made on the admin page. .env is optional (see .env.example).
 services:
   firecrawl-local:
     build:
@@ -13,28 +15,18 @@ services:
     security_opt:
       # Docker defaults plus the user namespace calls the Chrome sandbox needs (from microsoft/playwright).
       - seccomp:./seccomp_profile.json
-    env_file: .env
-    environment:
-      FIRECRAWL_LOCAL_TOKEN: ${FIRECRAWL_LOCAL_TOKEN:?set FIRECRAWL_LOCAL_TOKEN in .env}
-      FIRECRAWL_CLOUD: ${FIRECRAWL_CLOUD:-off}
-      SERVICE_ALLOWED_HOSTS: ${SERVICE_ALLOWED_HOSTS:-host.docker.internal scutiserver1.local}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "${SERVICE_PORT:-29653}:3002"
-    # firecrawl-local takes one --allowed-host flag per name and has no environment variable for it.
-    entrypoint:
-      - sh
-      - -c
-      - |
-        set -f
-        args=""
-        for host in $$SERVICE_ALLOWED_HOSTS; do args="$$args --allowed-host $$host"; done
-        exec firecrawl-local serve --host 0.0.0.0 --port 3002 $$args
+      - "${SERVICE_BIND:-0.0.0.0}:${SERVICE_PORT:-29653}:3002"
+    volumes:
+      - firecrawl_data:/data
     healthcheck:
-      # /health also needs the token.
-      test: ["CMD-SHELL", 'curl -fsS -H "Authorization: Bearer $$FIRECRAWL_LOCAL_TOKEN" http://localhost:3002/health']
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3002/health', timeout=5)"]
       interval: 30s
-      timeout: 5s
+      timeout: 6s
       retries: 3
       start_period: 10s
+
+volumes:
+  firecrawl_data:

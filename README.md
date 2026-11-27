@@ -1,4 +1,4 @@
-# FirecrawlService
+# FirecrawlLocalService
 
 Firecrawl Local is a self-hosted scraper that turns web pages into Markdown behind a Firecrawl-compatible `/v2` API. It runs as one container on LAN port `29653`, with no database and no dashboard. [Upstream quickstart](https://docs.firecrawl.dev/quickstarts/firecrawl-local), AGPL-3.0.
 
@@ -10,7 +10,7 @@ From Windows, run `run.bat` and choose **1 Deploy**, or run `run.bat deploy`. Th
 
 ## First run on the server
 
-1. Open `/media/ZimaOS-HD/Apps/ModelEngines/FirecrawlService`. Copy `.env.example` to `.env`, restrict permissions with `chmod 600 .env`, and set `FIRECRAWL_LOCAL_TOKEN` to the output of `openssl rand -hex 32`.
+1. Open `/media/ZimaOS-HD/Apps/ModelEngines/FirecrawlLocalService`. Copy `.env.example` to `.env`, restrict permissions with `chmod 600 .env`, and set `FIRECRAWL_LOCAL_TOKEN` to the output of `openssl rand -hex 32`.
 2. Run `docker compose up -d --build`. The first build compiles Rust, so it takes several minutes and needs a few GB of free memory.
 3. Check it, with your token in place of `TOKEN`:
 

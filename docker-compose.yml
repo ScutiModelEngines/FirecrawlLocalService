@@ -1,11 +1,11 @@
 services:
-  firecrawl:
+  firecrawl-local:
     build:
       context: .
       args:
         FIRECRAWL_LOCAL_VERSION: ${SERVICE_VERSION:-0.1.1}
     image: firecrawl-local:${SERVICE_VERSION:-0.1.1}
-    container_name: firecrawl
+    container_name: firecrawl-local
     restart: unless-stopped
     stop_grace_period: 40s
     init: true  # reaps Chromium child processes

@@ -1,5 +1,5 @@
 @echo off
-rem FirecrawlService menu. The service runs from docker-compose.yml on the ZimaOS server; this folder is copied there.
+rem FirecrawlLocalService menu. The service runs from docker-compose.yml on the ZimaOS server; this folder is copied there.
 cd /d "%~dp0"
 set HOST=lex@scutiserver1.local
 set DEST=/media/ZimaOS-HD/Apps/ModelEngines
@@ -7,7 +7,7 @@ if /i "%~1"=="deploy" goto deploy
 
 :menu
 echo.
-echo FirecrawlService
+echo FirecrawlLocalService
 echo.
 echo   1  Deploy ^(copy this folder to the server, starts nothing^)
 echo   Q  Quit
@@ -17,9 +17,9 @@ if errorlevel 2 exit /b 0
 
 :deploy
 cd /d "%~dp0.."
-echo Copying FirecrawlService to %HOST%:%DEST% ...
+echo Copying FirecrawlLocalService to %HOST%:%DEST% ...
 ssh %HOST% "mkdir -p %DEST%" || goto fail
-scp -r FirecrawlService %HOST%:%DEST%/ || goto fail
+scp -r FirecrawlLocalService %HOST%:%DEST%/ || goto fail
 
 echo Done.
 pause
